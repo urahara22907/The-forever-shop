@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Forever Shop – Health & Personal Care</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sage:    #7A9E7E;
+    --blush:   #E8C5B0;
+    --cream:   #FAF7F2;
+    --bark:    #3D2B1F;
+    --mist:    #F2EDE6;
+    --accent:  #C4773A;
+    --white:   #FFFFFF;
+    --shadow:  rgba(61,43,31,.13);
+    --r: 14px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--bark);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 32px;
+    background: rgba(250,247,242,.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(122,158,126,.2);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 700;
+    color: var(--bark); letter-spacing: .02em;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--sage); }
+  .nav-actions { display: flex; gap: 12px; align-items: center; }
+  .nav-link {
+    font-size: .85rem; font-weight: 500;
+    color: var(--bark); text-decoration: none;
+    opacity: .7; transition: opacity .2s;
+  }
+  .nav-link:hover { opacity: 1; }
+  #cart-btn {
+    position: relative; background: var(--sage);
+    border: none; border-radius: 50px;
+    padding: 9px 18px; cursor: pointer;
+    display: flex; align-items: center; gap: 7px;
+    color: var(--white); font-size: .85rem; font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    transition: background .2s;
+  }
+  #cart-btn:hover { background: var(--bark); }
+  #cart-count {
+    background: var(--accent); color: #fff;
+    font-size: .7rem; font-weight: 700;
+    border-radius: 50%; width: 18px; height: 18px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative; height: 100vh; min-height: 560px;
+    display: flex; align-items: center; justify-content: flex-start;
+    overflow: hidden; padding: 0 8vw;
+    margin-top: 0;
+  }
+  #hero img.hero-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: center top;
+    z-index: 0;
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(100deg, rgba(61,43,31,.65) 0%, rgba(61,43,31,.1) 65%, transparent 100%);
+    z-index: 1;
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    max-width: 560px;
+  }
+  .hero-eyebrow {
+    font-size: .78rem; font-weight: 600; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--blush);
+    margin-bottom: 18px;
+  }
+  .hero-h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 700; line-height: 1.1;
+    color: var(--white); margin-bottom: 18px;
+  }
+  .hero-h1 em { color: var(--blush); font-style: normal; }
+  .hero-sub {
+    font-size: 1rem; font-weight: 300; color: rgba(255,255,255,.82);
+    line-height: 1.6; margin-bottom: 34px; max-width: 400px;
+  }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .9rem; font-weight: 600;
+    padding: 14px 30px; border-radius: 50px;
+    border: none; cursor: pointer; text-decoration: none;
+    transition: transform .18s, box-shadow .18s;
+    box-shadow: 0 8px 24px rgba(196,119,58,.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(196,119,58,.45); }
+
+  /* ── SECTION HEADER ── */
+  .section-header { text-align: center; padding: 72px 20px 40px; }
+  .section-eyebrow {
+    font-size: .78rem; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--sage); font-weight: 600; margin-bottom: 10px;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3rem); font-weight: 700;
+    color: var(--bark); line-height: 1.15;
+  }
+
+  /* ── PRODUCT CAROUSEL ── */
+  #products { background: var(--mist); padding-bottom: 72px; }
+
+  .carousel-wrap { position: relative; }
+  .carousel-track-outer {
+    overflow: hidden;
+    padding: 10px 0 24px;
+    cursor: grab;
+  }
+  .carousel-track-outer:active { cursor: grabbing; }
+  .carousel-track {
+    display: flex; gap: 22px;
+    padding: 0 40px;
+    transition: transform .45s cubic-bezier(.25,.46,.45,.94);
+    will-change: transform;
+    user-select: none;
+  }
+  .product-card {
+    flex: 0 0 260px; background: var(--white);
+    border-radius: var(--r); overflow: hidden;
+    box-shadow: 0 4px 20px var(--shadow);
+    transition: transform .22s, box-shadow .22s;
+    display: flex; flex-direction: column;
+  }
+  .product-card:hover { transform: translateY(-6px); box-shadow: 0 12px 36px var(--shadow); }
+  .product-img-wrap {
+    position: relative; height: 220px; overflow: hidden;
+    background: var(--mist);
+  }
+  .product-img-wrap img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform .4s;
+  }
+  .product-card:hover .product-img-wrap img { transform: scale(1.06); }
+  .product-badge {
+    position: absolute; top: 12px; left: 12px;
+    background: var(--sage); color: #fff;
+    font-size: .68rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; padding: 4px 10px; border-radius: 50px;
+  }
+  .product-info { padding: 16px 18px 18px; flex: 1; display: flex; flex-direction: column; }
+  .product-name {
+    font-size: .95rem; font-weight: 600; color: var(--bark);
+    line-height: 1.3; margin-bottom: 6px;
+  }
+  .product-desc {
+    font-size: .78rem; color: #7a6657; line-height: 1.5;
+    margin-bottom: 14px; flex: 1;
+  }
+  .product-footer { display: flex; align-items: center; justify-content: space-between; }
+  .product-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; font-weight: 700; color: var(--accent);
+  }
+  .add-cart-btn {
+    background: var(--sage); color: #fff;
+    border: none; border-radius: 50px;
+    padding: 8px 16px; font-size: .78rem; font-weight: 600;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: background .18s, transform .12s;
+  }
+  .add-cart-btn:hover { background: var(--bark); transform: scale(1.05); }
+  .add-cart-btn.added { background: var(--accent); }
+
+  /* Carousel nav arrows */
+  .carousel-arrow {
+    position: absolute; top: 50%; transform: translateY(-60%);
+    z-index: 10; background: var(--white);
+    border: 1.5px solid rgba(122,158,126,.3);
+    border-radius: 50%; width: 42px; height: 42px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 4px 16px var(--shadow);
+    transition: background .18s;
+  }
+  .carousel-arrow:hover { background: var(--sage); color: #fff; }
+  .carousel-arrow svg { width: 18px; height: 18px; }
+  .carousel-arrow.prev { left: 6px; }
+  .carousel-arrow.next { right: 6px; }
+
+  /* ── ABOUT STRIP ── */
+  #about {
+    background: var(--bark); color: var(--cream);
+    padding: 64px 8vw; display: flex; gap: 64px;
+    align-items: center; flex-wrap: wrap;
+  }
+  .about-text { flex: 1 1 320px; }
+  .about-text .section-eyebrow { color: var(--blush); }
+  .about-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 700;
+    margin: 10px 0 18px; line-height: 1.2;
+  }
+  .about-body { font-size: .95rem; font-weight: 300; line-height: 1.7; opacity: .85; }
+  .about-stats { flex: 1 1 240px; display: flex; gap: 32px; flex-wrap: wrap; }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.8rem; font-weight: 700; color: var(--blush);
+    display: block;
+  }
+  .stat-label { font-size: .78rem; opacity: .7; text-transform: uppercase; letter-spacing: .1em; }
+
+  /* ── CART DRAWER ── */
+  .drawer-backdrop {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(61,43,31,.4);
+    backdrop-filter: blur(4px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s;
+  }
+  .drawer-backdrop.open { opacity: 1; pointer-events: all; }
+
+  .cart-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 1001;
+    width: min(420px, 100vw);
+    background: var(--white);
+    transform: translateX(100%);
+    transition: transform .3s cubic-bezier(.25,.46,.45,.94);
+    display: flex; flex-direction: column;
+    box-shadow: -8px 0 40px rgba(61,43,31,.15);
+  }
+  .cart-drawer.open { transform: translateX(0); }
+
+  .drawer-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 24px; border-bottom: 1px solid var(--mist);
+  }
+  .drawer-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 700; color: var(--bark);
+  }
+  .drawer-close {
+    background: none; border: none; cursor: pointer;
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--mist); transition: background .18s;
+  }
+  .drawer-close:hover { background: var(--blush); }
+
+  .cart-items {
+    flex: 1; overflow-y: auto; padding: 16px 24px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .cart-empty {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    color: #a0897a; font-size: .9rem; gap: 12px;
+    padding: 40px 0;
+  }
+  .cart-empty svg { opacity: .3; }
+
+  .cart-item {
+    display: flex; gap: 14px; align-items: center;
+    padding: 12px; background: var(--mist);
+    border-radius: 10px;
+  }
+  .cart-item img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-size: .88rem; font-weight: 600; color: var(--bark); }
+  .cart-item-price { font-size: .82rem; color: var(--accent); font-weight: 500; }
+  .cart-item-qty {
+    display: flex; align-items: center; gap: 8px; margin-top: 6px;
+  }
+  .qty-btn {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 1.5px solid var(--sage); background: none;
+    cursor: pointer; font-size: .9rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--sage); transition: all .15s;
+  }
+  .qty-btn:hover { background: var(--sage); color: #fff; }
+  .qty-val { font-size: .85rem; font-weight: 600; min-width: 18px; text-align: center; }
+  .cart-item-remove {
+    background: none; border: none; cursor: pointer;
+    color: #c0a090; transition: color .15s;
+  }
+  .cart-item-remove:hover { color: #c0392b; }
+
+  .cart-footer { padding: 18px 24px; border-top: 1px solid var(--mist); }
+  .cart-total {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 18px;
+  }
+  .cart-total-label { font-size: .9rem; font-weight: 500; }
+  .cart-total-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 700; color: var(--accent);
+  }
+
+  /* ── ORDER FORM ── */
+  .order-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .order-form input {
+    width: 100%; padding: 11px 14px;
+    border: 1.5px solid #e0d8cf;
+    border-radius: 9px; font-family: 'DM Sans', sans-serif;
+    font-size: .88rem; color: var(--bark);
+    background: var(--cream); outline: none;
+    transition: border-color .18s;
+  }
+  .order-form input:focus { border-color: var(--sage); }
+  .order-form input::placeholder { color: #b0a098; }
+
+  .send-order-btn {
+    width: 100%; background: var(--accent); color: #fff;
+    border: none; border-radius: 50px; padding: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .95rem; font-weight: 600; cursor: pointer;
+    transition: background .18s, transform .12s;
+  }
+  .send-order-btn:hover { background: var(--bark); transform: scale(1.01); }
+  .send-order-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+  .order-note {
+    font-size: .73rem; color: #a0897a; text-align: center; margin-top: 6px;
+  }
+
+  /* ── FLOATING BUTTONS ── */
+  .fab-group {
+    position: fixed; bottom: 28px; right: 24px;
+    z-index: 800; display: flex; flex-direction: column; gap: 14px; align-items: flex-end;
+  }
+  .fab {
+    width: 52px; height: 52px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,.18);
+    text-decoration: none; transition: transform .2s;
+  }
+  .fab:hover { transform: scale(1.1); }
+  .fab-wa { background: #25D366; }
+  .fab-cart-float { background: var(--accent); border: none; cursor: pointer; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--bark); color: rgba(255,255,255,.6);
+    text-align: center; padding: 32px 20px;
+    font-size: .82rem; line-height: 1.7;
+  }
+  footer a { color: var(--blush); text-decoration: none; }
+  footer strong { color: var(--cream); }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px);
+    z-index: 9999; background: var(--bark); color: var(--cream);
+    padding: 12px 24px; border-radius: 50px;
+    font-size: .88rem; font-weight: 500;
+    opacity: 0; transition: all .3s; pointer-events: none;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── SUCCESS OVERLAY ── */
+  .success-overlay {
+    display: none; flex-direction: column; align-items: center;
+    justify-content: center; padding: 32px 24px; text-align: center;
+    gap: 12px;
+  }
+  .success-overlay.show { display: flex; }
+  .success-icon { font-size: 3rem; }
+  .success-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 700; color: var(--sage);
+  }
+  .success-msg { font-size: .88rem; color: #7a6657; line-height: 1.5; }
+  .success-close {
+    margin-top: 12px; background: var(--sage); color: #fff;
+    border: none; border-radius: 50px; padding: 10px 24px;
+    font-family: 'DM Sans', sans-serif; font-size: .88rem;
+    font-weight: 600; cursor: pointer;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    nav { padding: 14px 18px; }
+    .nav-logo { font-size: 1.2rem; }
+    #hero { padding: 0 6vw; }
+    .hero-h1 { font-size: 2.4rem; }
+    .carousel-track { padding: 0 16px; }
+    .product-card { flex: 0 0 220px; }
+    #about { padding: 48px 6vw; gap: 36px; }
+    .carousel-arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">The <span>Forever</span> Shop</a>
+  <div class="nav-actions">
+    <a href="#products" class="nav-link">Products</a>
+    <a href="#about" class="nav-link">About</a>
+    <button id="cart-btn" onclick="openCart()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Cart
+      <span id="cart-count">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <img class="hero-bg" src="https://i.ibb.co/qYPB8LXG/magnific-a-stylish-woman-shopping-Vdi6-UOLMMU.png" alt="The Forever Shop hero">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">✦ New Collection Available</p>
+    <h1 class="hero-h1">Health &amp; Care,<br><em>Budget Friendly.</em></h1>
+    <p class="hero-sub">Health and personal care products at prices that care for you — because looking good shouldn't cost a fortune.</p>
+    <a href="#products" class="btn-primary">
+      Shop Now
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="section-header">
+    <p class="section-eyebrow">Our Products</p>
+    <h2 class="section-title">Bestsellers &amp; Daily Essentials</h2>
+  </div>
+  <div class="carousel-wrap">
+    <button class="carousel-arrow prev" onclick="scrollCarousel(-1)" aria-label="Previous">
+      <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="carousel-track-outer" id="carousel-outer">
+      <div class="carousel-track" id="carousel-track">
+        <!-- Cards injected by JS -->
+      </div>
+    </div>
+    <button class="carousel-arrow next" onclick="scrollCarousel(1)" aria-label="Next">
+      <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-text">
+    <p class="section-eyebrow">Our Promise</p>
+    <h2 class="about-title">Quality You Can Trust,<br>Prices You'll Love</h2>
+    <p class="about-body">The Forever Shop was born from a simple belief: everyone deserves access to quality health and personal care products without stretching their budget. We curate every product carefully so you can shop with confidence.</p>
+  </div>
+  <div class="about-stats">
+    <div class="stat"><span class="stat-num">500+</span><span class="stat-label">Happy Customers</span></div>
+    <div class="stat"><span class="stat-num">50+</span><span class="stat-label">Products</span></div>
+    <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Quality Checked</span></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <strong>The Forever Shop</strong><br>
+  Health &amp; Personal Care in Budget Friendly Prices<br>
+  <a href="mailto:guptapaban18@gmail.com">guptapaban18@gmail.com</a>
+  <br><br>
+  &copy; 2026 The Forever Shop. All rights reserved.
+</footer>
+
+<!-- CART DRAWER BACKDROP -->
+<div class="drawer-backdrop" id="backdrop" onclick="closeCart()"></div>
+
+<!-- CART DRAWER -->
+<div class="cart-drawer" id="cart-drawer">
+  <div class="drawer-header">
+    <span class="drawer-title">Your Cart</span>
+    <button class="drawer-close" onclick="closeCart()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- Cart content -->
+  <div id="cart-content" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+    <div class="cart-items" id="cart-items"></div>
+    <div class="cart-footer" id="cart-footer" style="display:none;">
+      <div class="cart-total">
+        <span class="cart-total-label">Total</span>
+        <span class="cart-total-val" id="cart-total">₹0</span>
+      </div>
+      <div class="order-form">
+        <input type="text" id="cust-name" placeholder="Your Name *" required>
+        <input type="tel" id="cust-phone" placeholder="Phone Number *" required>
+        <input type="email" id="cust-email" placeholder="Email (optional)">
+      </div>
+      <button class="send-order-btn" id="send-btn" onclick="sendOrder()">
+        📦 Place Order via Email
+      </button>
+      <p class="order-note">Your order details will be emailed to the shop owner.</p>
+    </div>
+  </div>
+
+  <!-- Success overlay -->
+  <div class="success-overlay" id="success-overlay">
+    <div class="success-icon">🎉</div>
+    <p class="success-title">Order Placed!</p>
+    <p class="success-msg">Thank you! Your order has been sent to The Forever Shop. We'll contact you shortly to confirm.</p>
+    <button class="success-close" onclick="closeSuccess()">Continue Shopping</button>
+  </div>
+</div>
+
+<!-- FLOATING BUTTONS -->
+<div class="fab-group">
+  <a href="https://wa.me/99999999" target="_blank" class="fab fab-wa" title="Chat on WhatsApp">
+    <svg 
